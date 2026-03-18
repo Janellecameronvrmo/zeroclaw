@@ -300,6 +300,12 @@ pub fn create_memory_with_storage_and_routes(
     }
 
     if matches!(backend_kind, MemoryBackendKind::Qdrant) {
+        // Support for "lite" mode/mocks without requiring a running Qdrant service
+        if std::env::var("TRADING_USE_MOCKS").map(|v| v == "1" || v.to_lowercase() == "true").unwrap_or(false) {
+            tracing::info!("🧪 Lite mode detected: using NoneMemory instead of Qdrant");
+            return Ok(Box::new(NoneMemory::new()));
+        }
+
         let url = config
             .qdrant
             .url

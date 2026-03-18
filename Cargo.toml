@@ -1,7 +1,3 @@
-[workspace]
-members = [".", "crates/robot-kit"]
-resolver = "2"
-
 [package]
 name = "zeroclaw"
 version = "0.1.7"
@@ -27,9 +23,6 @@ tokio-stream = { version = "0.1.18", default-features = false, features = ["fs",
 
 # HTTP client - minimal features
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "blocking", "multipart", "stream", "socks"] }
-
-# Matrix client + E2EE decryption
-matrix-sdk = { version = "0.16", optional = true, default-features = false, features = ["e2e-encryption", "rustls-tls", "markdown", "sqlite"] }
 
 # Serialization
 serde = { version = "1.0", default-features = false, features = ["derive"] }
@@ -203,7 +196,12 @@ libc = "0.2"
 [features]
 default = ["wasm-tools"]
 hardware = ["nusb", "tokio-serial"]
-channel-matrix = ["dep:matrix-sdk"]
+# The vendored Trading build currently disables Matrix support because the
+# upstream matrix-sdk sqlite stack conflicts with ZeroClaw's rusqlite 0.30
+# dependency graph. Keep the public feature names reserved so cfg checks remain
+# known without pulling the dependency into the default build.
+channel-matrix = []
+matrix-sdk-real = []
 channel-lark = ["dep:prost"]
 memory-postgres = ["dep:postgres"]
 observability-otel = ["dep:opentelemetry", "dep:opentelemetry_sdk", "dep:opentelemetry-otlp"]

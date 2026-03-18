@@ -1,3 +1,4 @@
+use crate::auth::anthropic_token::{detect_auth_kind, AnthropicAuthKind};
 use crate::providers::traits::{
     ChatMessage, ChatRequest as ProviderChatRequest, ChatResponse as ProviderChatResponse,
     Provider, ProviderCapabilities, TokenUsage, ToolCall as ProviderToolCall,
@@ -192,12 +193,11 @@ impl AnthropicProvider {
         request: reqwest::RequestBuilder,
         credential: &str,
     ) -> reqwest::RequestBuilder {
-        if Self::is_setup_token(credential) {
-            request
+        match detect_auth_kind(credential, None) {
+            AnthropicAuthKind::Authorization => request
                 .header("Authorization", format!("Bearer {credential}"))
-                .header("anthropic-beta", "oauth-2025-04-20")
-        } else {
-            request.header("x-api-key", credential)
+                .header("anthropic-beta", "oauth-2025-04-20"),
+            AnthropicAuthKind::ApiKey => request.header("x-api-key", credential),
         }
     }
 
@@ -722,6 +722,36 @@ mod tests {
                 .get("authorization")
                 .and_then(|v| v.to_str().ok()),
             Some("Bearer sk-ant-oat01-test-token")
+        );
+        assert_eq!(
+            request
+                .headers()
+                .get("anthropic-beta")
+                .and_then(|v| v.to_str().ok()),
+            Some("oauth-2025-04-20")
+        );
+        assert!(request.headers().get("x-api-key").is_none());
+    }
+
+    #[test]
+    fn apply_auth_uses_bearer_for_jwt_style_tokens() {
+        let provider = AnthropicProvider::new(None);
+        let request = provider
+            .apply_auth(
+                provider
+                    .http_client()
+                    .get("https://api.anthropic.com/v1/models"),
+                "header.payload.signature",
+            )
+            .build()
+            .expect("request should build");
+
+        assert_eq!(
+            request
+                .headers()
+                .get("authorization")
+                .and_then(|v| v.to_str().ok()),
+            Some("Bearer header.payload.signature")
         );
         assert_eq!(
             request

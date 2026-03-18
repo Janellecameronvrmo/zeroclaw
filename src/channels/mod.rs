@@ -24,7 +24,7 @@ pub mod irc;
 #[cfg(feature = "channel-lark")]
 pub mod lark;
 pub mod linq;
-#[cfg(feature = "channel-matrix")]
+#[cfg(all(feature = "channel-matrix", feature = "matrix-sdk-real"))]
 pub mod matrix;
 pub mod mattermost;
 pub mod nextcloud_talk;
@@ -52,7 +52,7 @@ pub use irc::IrcChannel;
 #[cfg(feature = "channel-lark")]
 pub use lark::LarkChannel;
 pub use linq::LinqChannel;
-#[cfg(feature = "channel-matrix")]
+#[cfg(all(feature = "channel-matrix", feature = "matrix-sdk-real"))]
 pub use matrix::MatrixChannel;
 pub use mattermost::MattermostChannel;
 pub use nextcloud_talk::NextcloudTalkChannel;
@@ -4251,7 +4251,7 @@ pub(crate) async fn handle_command(command: crate::ChannelCommands, config: &Con
                     channel.name()
                 );
             }
-            if !cfg!(feature = "channel-matrix") {
+            if !cfg!(all(feature = "channel-matrix", feature = "matrix-sdk-real")) {
                 println!(
                     "  ℹ️ Matrix channel support is disabled in this build (enable `channel-matrix`)."
                 );
@@ -4393,7 +4393,7 @@ fn collect_configured_channels(
         });
     }
 
-    #[cfg(feature = "channel-matrix")]
+    #[cfg(all(feature = "channel-matrix", feature = "matrix-sdk-real"))]
     if let Some(ref mx) = config.channels_config.matrix {
         channels.push(ConfiguredChannel {
             display_name: "Matrix",
@@ -4412,7 +4412,7 @@ fn collect_configured_channels(
         });
     }
 
-    #[cfg(not(feature = "channel-matrix"))]
+    #[cfg(not(all(feature = "channel-matrix", feature = "matrix-sdk-real")))]
     if config.channels_config.matrix.is_some() {
         tracing::warn!(
             "Matrix channel is configured but this build was compiled without `channel-matrix`; skipping Matrix {}.",

@@ -41,7 +41,7 @@ use serde::{Deserialize, Serialize};
 
 pub mod agent;
 pub(crate) mod approval;
-pub(crate) mod auth;
+pub mod auth;
 pub mod channels;
 pub mod config;
 pub mod coordination;
@@ -57,8 +57,6 @@ pub(crate) mod heartbeat;
 pub mod hooks;
 pub(crate) mod identity;
 // Intentionally unused re-export — public API surface for plugin authors.
-#[allow(unused_imports)]
-pub(crate) mod plugins;
 pub(crate) mod integrations;
 pub mod memory;
 pub(crate) mod migration;
@@ -66,6 +64,8 @@ pub(crate) mod multimodal;
 pub mod observability;
 pub(crate) mod onboard;
 pub mod peripherals;
+#[allow(unused_imports)]
+pub(crate) mod plugins;
 pub mod providers;
 pub mod rag;
 pub mod runtime;
